@@ -62,10 +62,10 @@ function createMovieCard(movie) {
   
   const posterUrl = movie.Poster !== 'N/A' 
     ? movie.Poster 
-    : 'https://via.placeholder.com/300x450?text=No+Poster+Available';
+    : 'placeholder.png';
   
   col.innerHTML = `
-    <div class="card h-100 shadow-sm movie-card" data-imdb-id="${movie.imdbID}">
+    <div class="card h-100 movie-card" data-imdb-id="${movie.imdbID}">
       <div class="card-img-container">
         <img src="${posterUrl}" class="card-img-top" alt="${movie.Title} poster">
         <i class="fas fa-heart favorite-icon active" 
@@ -73,9 +73,9 @@ function createMovieCard(movie) {
            onclick="event.stopPropagation(); removeMovieCard(this)"></i>
       </div>
       <div class="card-body">
-        <h5 class="card-title text-truncate">${movie.Title}</h5>
-        <p class="card-text text-muted mb-4">${movie.Year}</p>
-        <button class="btn btn-primary mt-auto">
+        <h5 class="card-title text-truncate" title="${movie.Title}">${movie.Title}</h5>
+        <p class="card-text mb-4">${movie.Year}</p>
+        <button class="btn btn-primary">
           <i class="fas fa-info-circle me-2"></i>
           View Details
         </button>
@@ -98,8 +98,8 @@ function removeMovieCard(element) {
   
   // Remove card with animation
   const card = element.closest('.col');
-  card.style.transition = 'all 0.3s ease';
-  card.style.transform = 'scale(0.8)';
+  card.style.transition = 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)';
+  card.style.transform = 'scale(0.8) translateY(20px)';
   card.style.opacity = '0';
   
   setTimeout(() => {
@@ -110,7 +110,7 @@ function removeMovieCard(element) {
       noFavoritesMessage.classList.remove('d-none');
       favoritesGrid.classList.add('d-none');
     }
-  }, 300);
+  }, 350);
 }
 
 // Get detailed movie information
@@ -152,94 +152,82 @@ function displayMovieDetails(movie) {
   const imdbRating = movie.imdbRating !== 'N/A' ? movie.imdbRating : '?';
   const imdbVotes = movie.imdbVotes !== 'N/A' ? movie.imdbVotes : '0';
   
-  // Create star rating display
-  const fullStars = Math.floor(parseFloat(imdbRating));
-  const hasHalfStar = parseFloat(imdbRating) - fullStars >= 0.5;
-  
-  let starsHTML = '';
-  for (let i = 0; i < 10; i++) {
-    if (i < fullStars) {
-      starsHTML += '<i class="fas fa-star"></i>';
-    } else if (i === fullStars && hasHalfStar) {
-      starsHTML += '<i class="fas fa-star-half-alt"></i>';
-    } else {
-      starsHTML += '<i class="far fa-star"></i>';
-    }
-  }
-  
   // Format genres as badges
-  const genres = movie.Genre.split(', ').map(genre => 
-    `<span class="genre-badge">${genre}</span>`
-  ).join('');
+  const genres = movie.Genre && movie.Genre !== 'N/A'
+    ? movie.Genre.split(', ').map(genre => `<span class="genre-badge">${genre}</span>`).join('')
+    : '';
   
   // Poster URL
   const posterUrl = movie.Poster !== 'N/A' 
     ? movie.Poster 
-    : 'https://via.placeholder.com/300x450?text=No+Poster+Available';
+    : 'placeholder.png';
   
   // Set modal content
   movieDetailsElement.innerHTML = `
     <div class="row g-4">
-      <div class="col-md-4">
-        <img src="${posterUrl}" alt="${movie.Title} poster" class="movie-poster shadow">
-        <div class="mt-3">
+      <div class="col-md-4 text-center text-md-start">
+        <img src="${posterUrl}" alt="${movie.Title} poster" class="movie-poster img-fluid shadow">
+        <div class="mt-4" style="font-family: var(--font-utility);">
           <div class="movie-meta-item">
-            <i class="fas fa-star text-warning"></i>
+            <i class="fas fa-star" style="color: var(--marquee-gold);"></i>
             <span>
-              <strong>${imdbRating}</strong><span class="text-muted"> / 10</span>
-              <span class="text-muted">(${imdbVotes} votes)</span>
+              <strong style="color: var(--text-primary); font-size: 1.15rem;">${imdbRating}</strong><span style="color: var(--text-secondary);"> / 10</span>
+              <span class="d-block" style="font-size: 0.8rem; color: var(--text-muted);">${imdbVotes} votes</span>
             </span>
           </div>
           <div class="movie-meta-item">
             <i class="fas fa-calendar-alt"></i>
-            <span>${movie.Released !== 'N/A' ? movie.Released : 'Unknown'}</span>
+            <span><strong style="font-size: 0.8rem; color: var(--text-muted); display:block; font-weight:normal; text-transform: uppercase;">Released</strong> ${movie.Released !== 'N/A' ? movie.Released : 'Unknown'}</span>
           </div>
           <div class="movie-meta-item">
             <i class="fas fa-clock"></i>
-            <span>${movie.Runtime !== 'N/A' ? movie.Runtime : 'Unknown'}</span>
+            <span><strong style="font-size: 0.8rem; color: var(--text-muted); display:block; font-weight:normal; text-transform: uppercase;">Runtime</strong> ${movie.Runtime !== 'N/A' ? movie.Runtime : 'Unknown'}</span>
           </div>
           <div class="movie-meta-item">
             <i class="fas fa-certificate"></i>
-            <span>${movie.Rated !== 'N/A' ? movie.Rated : 'Not Rated'}</span>
+            <span><strong style="font-size: 0.8rem; color: var(--text-muted); display:block; font-weight:normal; text-transform: uppercase;">Rated</strong> ${movie.Rated !== 'N/A' ? movie.Rated : 'Not Rated'}</span>
           </div>
         </div>
       </div>
       <div class="col-md-8">
-        <p class="lead">${movie.Plot !== 'N/A' ? movie.Plot : 'No plot available.'}</p>
+        <p class="movie-plot lead">${movie.Plot !== 'N/A' ? movie.Plot : 'No plot available.'}</p>
         
-        <div class="mb-3">
-          <div class="movie-meta-item">
-            <i class="fas fa-tags"></i>
-            <div>${genres || '<span class="text-muted">No genres listed</span>'}</div>
+        <div class="mb-4">
+          <div class="d-flex flex-wrap">
+            ${genres || '<span class="text-muted">No genres listed</span>'}
           </div>
         </div>
         
-        <div class="mb-3">
-          <div class="movie-meta-item">
-            <i class="fas fa-film"></i>
-            <div>
-              <strong>Director:</strong> 
-              ${movie.Director !== 'N/A' ? movie.Director : 'Unknown'}
+        <hr style="border-top: 1px solid rgba(255,255,255,0.08); margin: 1.5rem 0;">
+        
+        <div class="row row-cols-1 row-cols-sm-2 g-3">
+          <div class="col">
+            <div class="detail-block">
+              <strong>Director</strong>
+              <span>${movie.Director !== 'N/A' ? movie.Director : 'Unknown'}</span>
             </div>
           </div>
-        </div>
-        
-        <div class="mb-3">
-          <div class="movie-meta-item">
-            <i class="fas fa-users"></i>
-            <div>
-              <strong>Actors:</strong> 
-              ${movie.Actors !== 'N/A' ? movie.Actors : 'Unknown'}
+          <div class="col">
+            <div class="detail-block">
+              <strong>Writer</strong>
+              <span>${movie.Writer !== 'N/A' ? movie.Writer : 'Unknown'}</span>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="detail-block">
+              <strong>Actors</strong>
+              <span>${movie.Actors !== 'N/A' ? movie.Actors : 'Unknown'}</span>
             </div>
           </div>
         </div>
         
         ${movie.Awards !== 'N/A' ? `
           <div class="awards-section">
-            <div class="movie-meta-item">
-              <i class="fas fa-award"></i>
+            <div class="d-flex align-items-center">
+              <i class="fas fa-award fa-lg me-3" style="color: var(--marquee-gold);"></i>
               <div>
-                <strong>Awards:</strong> ${movie.Awards}
+                <strong style="color: var(--marquee-gold); font-family: var(--font-display); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 0.2rem;">Awards & Accolades</strong>
+                <span style="color: var(--text-primary); font-size: 0.95rem;">${movie.Awards}</span>
               </div>
             </div>
           </div>
